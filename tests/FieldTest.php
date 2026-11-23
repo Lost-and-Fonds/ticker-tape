@@ -24,7 +24,6 @@ final class FieldTest extends TestCase
                     </item>
                     <item><description><p>Markup</p></description><guid>local-id</guid></item>
                     <item><title>With ID</title><guid isPermaLink="false">id42</guid></item>
-                    <item><title>Repeated ID</title><guid isPermaLink="true">urn:a</guid><guid>urn:b</guid></item>
                 </channel>
             </rss>
             XML);
@@ -33,7 +32,7 @@ final class FieldTest extends TestCase
         self::assertSame('A', $feed->categories[1]->name->value);
         self::assertSame(Validity::Absent, $feed->categories[1]->domain->validity);
 
-        [$first, $second, $third, $fourth] = iterator_to_array($feed->items);
+        [$first, $second, $third] = iterator_to_array($feed->items);
         self::assertSame('Summary & details', $first->description->value);
         self::assertSame('<p>Full</p>', $first->content->value);
         self::assertSame(Validity::Absent, $first->guid->validity);
@@ -52,8 +51,36 @@ final class FieldTest extends TestCase
         self::assertTrue($third->guidIsPermaLink->isValid());
         self::assertFalse($third->guidIsPermaLink->value);
         self::assertSame([], $third->guid->issues);
-        self::assertSame(Validity::Ambiguous, $fourth->guid->validity);
-        self::assertSame(Validity::Ambiguous, $fourth->guidIsPermaLink->validity);
+    }
+
+    /** @return iterable<string, array{string, Validity, list<int>}> */
+    public static function duplicateGuidCases(): iterable
+    {
+        yield 'no flags' => ['<guid>urn:a</guid><guid>urn:b</guid>', Validity::Absent, []];
+        yield 'one flag' => ['<guid>urn:a</guid><guid isPermaLink="true">urn:b</guid>', Validity::Ambiguous, [3]];
+        yield 'two flags' => [
+            '<guid isPermaLink="false">urn:a</guid><guid isPermaLink="true">urn:b</guid>',
+            Validity::Ambiguous, [2, 3],
+        ];
+    }
+
+    /** @param list<int> $positions */
+    #[DataProvider('duplicateGuidCases')]
+    public function testPermalinkFlagsAcrossDuplicateGuids(string $xml, Validity $validity, array $positions): void
+    {
+        $item = iterator_to_array(self::withItem($xml)->items)[0];
+        $flag = $item->guidIsPermaLink;
+
+        self::assertSame(Validity::Ambiguous, $item->guid->validity);
+        self::assertSame(['field.repeated', 'field.repeated'], array_column($item->guid->issues, 'code'));
+        self::assertSame($validity, $flag->validity);
+        self::assertNull($flag->raw);
+        self::assertNull($flag->value);
+        self::assertSame(array_fill(0, count($positions), 'guid.multiple-owners'), array_column($flag->issues, 'code'));
+        self::assertSame(
+            array_map(static fn (int $position) => "/*[1]/*[1]/*[1]/*[$position]/@*[1]", $positions),
+            array_map(static fn ($issue) => $issue->location->path, $flag->issues),
+        );
     }
 
     public function testObservesEnclosureClaimsIndependentlyAndInOrder(): void

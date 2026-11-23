@@ -121,15 +121,21 @@ final class RssReader
             return Fields::attribute($guids[0], 'isPermaLink', RssAttributes::permalink(...));
         }
 
-        $locations = [];
+        $issues = [];
         foreach ($guids as $guid) {
             $attribute = $guid->attribute('isPermaLink');
             if ($attribute !== null) {
-                $locations[] = $attribute->location;
+                $issues[] = new Issue(
+                    'guid.multiple-owners', Severity::Warning,
+                    'Multiple GUID elements prevent selecting a single owner for the permalink flag.',
+                    $attribute->location,
+                );
             }
         }
 
-        return $locations === [] ? Fields::absent($item->location) : Fields::repeated($locations);
+        return $issues === []
+            ? Fields::absent($item->location)
+            : new ObservedValue(null, null, Validity::Ambiguous, $issues);
     }
 
     /** @return list<Category> */

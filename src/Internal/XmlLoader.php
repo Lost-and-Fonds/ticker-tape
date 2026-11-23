@@ -64,7 +64,7 @@ final class XmlLoader
     private static function preflight(string $xml, int $flags, int $previousErrorCount): void
     {
         $reader = XMLReader::XML($xml, null, $flags);
-        if ($reader === false) {
+        if (!$reader instanceof XMLReader) {
             self::checkErrors($previousErrorCount, true);
             return;
         }

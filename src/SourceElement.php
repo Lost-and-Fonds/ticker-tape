@@ -17,7 +17,7 @@ final readonly class SourceElement
     /** @internal */
     public function __construct(private DOMElement $node, private string $path)
     {
-        $this->localName = $node->localName;
+        $this->localName = $node->localName ?? $node->tagName;
         $this->namespaceUri = $node->namespaceURI;
         $this->prefix = $node->prefix === '' ? null : $node->prefix;
         $this->location = new SourceLocation($path);
@@ -26,26 +26,22 @@ final readonly class SourceElement
     /** @return list<SourceElement> */
     public function elements(string $localName, ?string $namespaceUri = null): array
     {
-        $matches = [];
-        foreach ($this->childElements() as $element) {
-            if ($element->localName === $localName && $element->namespaceUri === $namespaceUri) {
-                $matches[] = $element;
-            }
-        }
-
-        return $matches;
+        return iterator_to_array($this->childElements($localName, $namespaceUri), preserve_keys: false);
     }
 
     /**
      * @internal
      * @return iterable<int, SourceElement>
      */
-    public function childElements(): iterable
+    public function childElements(?string $localName = null, ?string $namespaceUri = null): iterable
     {
         $position = 0;
         foreach ($this->node->childNodes as $child) {
             if ($child instanceof DOMElement) {
-                yield new self($child, $this->path . '/*[' . ++$position . ']');
+                ++$position;
+                if ($localName === null || ($child->localName === $localName && $child->namespaceURI === $namespaceUri)) {
+                    yield new self($child, $this->path . '/*[' . $position . ']');
+                }
             }
         }
     }
@@ -73,7 +69,7 @@ final readonly class SourceElement
                 $attributes[] = new SourceAttribute(
                     $attribute->namespaceURI,
                     $attribute->prefix === '' ? null : $attribute->prefix,
-                    $attribute->localName,
+                    $attribute->localName ?? $attribute->name,
                     $attribute->value,
                     $location,
                 );

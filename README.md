@@ -33,6 +33,17 @@ Parsing uses supplied XML bytes. URI observations describe syntax, and returned 
 
 ## Development
 
-Requires PHP 8.3 or later with DOM, XMLReader and a security-patched libxml ≥2.9.14. Development checks run with `composer test` and `composer analyse`. The XML tests require a loopback socket. Run them under a timeout on the declared minimum PHP/libxml combination before release. `php tests/xml-memory.php` reports process peak memory and elapsed time for a dense accepted feed on Linux.
+Requires PHP 8.3 or later with DOM, XMLReader and a security-patched libxml ≥2.9.14. Development checks run with `composer test` and `composer analyse`.
+
+GitHub Actions validates Composer and runs PHPUnit, PHPStan and the memory check on both the minimum PHP 8.3 / libxml 2.9.14 lane and PHP 8.5 with `LIBXML_NO_XXE`. Both containers use an isolated network with loopback available for the XML canary. To reproduce the release-blocking minimum lane locally, run from the repository root:
+
+```sh
+composer install
+docker run --rm --network none \
+  --volume "$PWD:/app:ro" --workdir /app \
+  php:8.3-cli-bookworm sh tests/check-platform.sh minimum
+```
+
+For the modern lane, use `php:8.5-cli-alpine` and pass `modern`. Podman can run the same commands.
 
 Atom reading and feed writing are future capabilities.

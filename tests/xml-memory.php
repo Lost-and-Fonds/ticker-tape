@@ -4,22 +4,32 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use TickerTape\Internal\XmlLoader;
+use TickerTape\Feed;
 
-$xml = '<r>' . str_repeat('<x a="a">b</x>', 33_333) . '</r>';
+$xml = '<rss version="2.0"><channel>'
+    . str_repeat('<item><title>a</title><description/></item>', 24_999)
+    . '</channel></rss>';
 $started = hrtime(true);
-$root = XmlLoader::load($xml);
-if ($root->localName !== 'r') {
-    throw new RuntimeException('The near-limit document did not parse.');
+$feed = Feed::parse($xml);
+$parseEnd = hrtime(true);
+$parsedUsage = getrusage();
+$count = 0;
+foreach ($feed->items as $item) {
+    if ($item->title->value !== 'a') {
+        throw new RuntimeException('The item title did not parse.');
+    }
+    ++$count;
 }
 $usage = getrusage();
-if ($usage === false) {
-    throw new RuntimeException('Process resource usage is unavailable.');
+if ($count !== 24_999 || $parsedUsage === false || $usage === false) {
+    throw new RuntimeException('The memory check could not complete.');
 }
 printf(
-    "PHP %s, libxml %s, elapsed %.3f s, peak RSS %d KiB\n",
+    "PHP %s, libxml %s, parsed in %.3f s at %d KiB peak RSS, iterated in %.3f s at %d KiB peak RSS\n",
     PHP_VERSION,
     LIBXML_LOADED_VERSION,
-    (hrtime(true) - $started) / 1e9,
+    ($parseEnd - $started) / 1e9,
+    $parsedUsage['ru_maxrss'],
+    (hrtime(true) - $parseEnd) / 1e9,
     $usage['ru_maxrss'],
 );

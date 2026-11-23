@@ -6,7 +6,10 @@ namespace TickerTape\Tests;
 
 use DOMDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use TickerTape\Feed;
 use TickerTape\Internal\XmlLoader;
 use TickerTape\ParseException;
 use TickerTape\SourceElement;
@@ -69,7 +72,6 @@ final class XmlTest extends TestCase
             'xml.dtd-disallowed',
             'disallowed',
         ];
-        yield 'input limit' => [str_repeat(' ', 16 * 1024 * 1024 + 1), 'xml.limit-exceeded', 'byte limit'];
         yield 'depth limit' => [str_repeat('<r>', 65) . str_repeat('</r>', 65), 'xml.limit-exceeded', 'depth limit'];
         yield 'node limit including attributes' => [
             '<r>' . str_repeat('<x a=""/>', 50_000) . '</r>',
@@ -86,6 +88,17 @@ final class XmlTest extends TestCase
         self::assertStringContainsString($messagePart, $first->message);
     }
 
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testRejectsInputThatExceedsByteLimit(): void
+    {
+        $xml = str_repeat(' ', 16 * 1024 * 1024 + 1);
+
+        self::assertStringContainsString('byte limit', self::failure($xml)->issues[0]->message);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testRejectsDecodedInputThatExceedsLimit(): void
     {
         $data = str_repeat("\xA4", 2 * 1024 * 1024);
@@ -95,6 +108,8 @@ final class XmlTest extends TestCase
         self::assertStringContainsString('decoded data limit', self::failure($xml)->issues[0]->message);
     }
 
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testExternalResourcesAreInertAndCallerLoaderIsRestored(): void
     {
         $loader = libxml_get_external_entity_loader();
@@ -177,7 +192,7 @@ final class XmlTest extends TestCase
     private static function failure(string $xml): ParseException
     {
         try {
-            XmlLoader::load($xml);
+            Feed::parse($xml);
         } catch (ParseException $failure) {
             return $failure;
         }

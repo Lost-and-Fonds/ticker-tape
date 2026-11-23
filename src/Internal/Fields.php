@@ -56,6 +56,24 @@ final class Fields
         return $interpret($raw, $element->location);
     }
 
+    /**
+     * @template T
+     * @param callable(string, SourceLocation): ObservedValue<T> $interpret
+     * @return ObservedValue<T>
+     */
+    public static function attribute(
+        SourceElement $owner,
+        string $name,
+        callable $interpret,
+        bool $required = false,
+    ): ObservedValue {
+        $attribute = $owner->attribute($name);
+
+        return $attribute === null
+            ? self::absent($owner->location, $required)
+            : $interpret($attribute->value, $attribute->location);
+    }
+
     /** @return ObservedValue<never> */
     public static function absent(SourceLocation $owner, bool $required = false): ObservedValue
     {

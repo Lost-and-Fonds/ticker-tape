@@ -2,6 +2,7 @@
     "name": "lost-and-fonds/ticker-tape",
     "description": "A standalone RSS reader that preserves publisher data and reports uncertainty.",
     "type": "library",
+    "license": "MIT",
     "require": {
         "php": "^8.3",
         "ext-dom": "*",

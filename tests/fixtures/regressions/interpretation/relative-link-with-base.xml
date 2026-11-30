@@ -1,0 +1,15 @@
+<rss version="2.0" xml:base="https://journal.example/sections/">
+  <channel>
+    <title>Journal</title>
+    <link>https://journal.example/</link>
+    <description>Local references</description>
+    <item>
+      <title>Index</title>
+      <link><![CDATA[../notes?sort=old&limit=2]]></link>
+    </item>
+    <item>
+      <title>Archive</title>
+      <link><![CDATA[https://archives.example/notes?sort=old&limit=2]]></link>
+    </item>
+  </channel>
+</rss>

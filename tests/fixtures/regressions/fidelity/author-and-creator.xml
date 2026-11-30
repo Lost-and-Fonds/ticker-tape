@@ -1,0 +1,16 @@
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Credit lines</title>
+    <link>https://credits.example/</link>
+    <description>Distinct credits</description>
+    <item>
+      <title>Illustrated notes</title>
+      <author>Rae Finch &lt;rae@example.test&gt;</author>
+      <dc:creator>Ink &amp; Reed (studio)</dc:creator>
+    </item>
+    <item>
+      <title>Short update</title>
+      <dc:creator>@papertrail</dc:creator>
+    </item>
+  </channel>
+</rss>

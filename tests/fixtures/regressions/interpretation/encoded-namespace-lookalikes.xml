@@ -1,0 +1,15 @@
+<rss version="2.0" xmlns:content="urn:example:unrelated">
+  <channel>
+    <title>Drafts</title>
+    <link>https://drafts.example/</link>
+    <description>Foreign markup</description>
+    <item>
+      <encoded>Local draft</encoded>
+      <title>Loose element</title>
+    </item>
+    <item>
+      <content:encoded>Foreign draft</content:encoded>
+      <title>Foreign element</title>
+    </item>
+  </channel>
+</rss>

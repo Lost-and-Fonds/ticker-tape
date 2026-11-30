@@ -1,0 +1,12 @@
+<rss version="2.0">
+  <channel>
+    <title>Dispatches</title>
+    <link>https://dispatch.example/</link>
+    <description>Updates</description>
+    <item><title>Before</title></item>
+    <cloud domain="notify.example" port="80" path="/notify" registerProcedure="register" protocol="xml-rpc">
+      <item><title>Nested, not an entry</title></item>
+    </cloud>
+    <item><title>After</title></item>
+  </channel>
+</rss>

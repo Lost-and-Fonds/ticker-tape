@@ -1,0 +1,6 @@
+<rss version="2.0">
+  <channel><title>East</title><link>https://east.example/</link><description>Regional news</description></channel>
+</rss>
+<rss version="2.0">
+  <channel><title>West</title><link>https://west.example/</link><description>Regional news</description></channel>
+</rss>

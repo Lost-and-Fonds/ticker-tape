@@ -1,0 +1,16 @@
+<rss version="2.0" xmlns:source="http://source.scripting.com/">
+  <channel>
+    <title>Notebook</title>
+    <link>https://notes.example/</link>
+    <description>Notes and their origins</description>
+    <item>
+      <title>Draft</title>
+      <source:markdown>## Draft</source:markdown>
+    </item>
+    <item>
+      <title>Reprint</title>
+      <source:markdown>## Reprint</source:markdown>
+      <source url="https://archive.example/feed">Archive</source>
+    </item>
+  </channel>
+</rss>

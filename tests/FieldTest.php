@@ -43,7 +43,11 @@ final class FieldTest extends TestCase
 
         self::assertSame(Validity::Unsupported, $second->description->validity);
         self::assertSame('Markup', $second->description->raw);
-        self::assertSame('p', $second->source->elements('description')[0]->elements('p')[0]->localName);
+        self::assertNull($second->description->value);
+        $description = $second->source->elements('description')[0];
+        self::assertSame('Markup', $description->elements('p')[0]->text());
+        self::assertSame(['field.element-content'], array_column($second->description->issues, 'code'));
+        self::assertSame($description->location->path, $second->description->issues[0]->location->path);
         self::assertSame('local-id', $second->guid->value);
         self::assertSame('guid.permalink-url', $second->guid->issues[0]->code);
         self::assertSame(Validity::Absent, $second->guidIsPermaLink->validity);

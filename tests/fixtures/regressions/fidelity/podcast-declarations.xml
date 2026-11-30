@@ -1,0 +1,26 @@
+<rss version="2.0" xmlns:pc="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Field recordings</title>
+    <link>https://recordings.example/</link>
+    <description>Listening notes and audio</description>
+    <item>
+      <title>007</title>
+      <description>0</description>
+      <guid isPermaLink="false">0012</guid>
+      <enclosure url="https://recordings.example/map.png" type="image/png" length="31"/>
+      <enclosure url="https://recordings.example/walk.ogg" type="audio/ogg" length="42"/>
+      <enclosure url="https://recordings.example/walk.ogg" type="audio/ogg" length="42"/>
+      <itunes:duration>not measured</itunes:duration>
+      <pc:soundbite startTime="0" duration="2.5">Footsteps</pc:soundbite>
+      <pc:transcript url="https://recordings.example/words.vtt" type="text/vtt" rel="alternate"/>
+      <pc:transcript url="https://recordings.example/captions.vtt" type="text/vtt" rel="captions"/>
+      <pc:transcript url="https://recordings.example/notes.txt" type="text/plain"/>
+      <pc:fieldNote>indoors</pc:fieldNote>
+      <pc:fieldNote>outdoors</pc:fieldNote>
+    </item>
+    <item>
+      <title>Written addendum</title>
+      <guid isPermaLink="false">0012</guid>
+    </item>
+  </channel>
+</rss>

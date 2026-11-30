@@ -182,6 +182,8 @@ composer analyse
 
 The XML security test suite uses a loopback socket. CI validates Composer and runs PHPUnit, PHPStan and a memory check against PHP 8.3 with patched libxml 2.9.14 and a modern PHP/libxml combination.
 
+The [feed pathology corpus](tests/fixtures/regressions/README.md) documents the synthetic regression inputs, their historical evidence, and the expected source and interpretation behavior.
+
 To reproduce the minimum-runtime checks using Docker, run from the repository root:
 
 ```sh

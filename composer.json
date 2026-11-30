@@ -1,0 +1,26 @@
+{
+    "name": "lost-and-fonds/ticker-tape",
+    "description": "A standalone RSS reader that preserves publisher data and reports uncertainty.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-xmlreader": "*",
+        "lib-libxml": ">=2.9.14"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "TickerTape\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit tests",
+        "analyse": "phpstan analyse"
+    }
+}

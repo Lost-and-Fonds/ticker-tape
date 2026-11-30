@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  reader:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: PHP 8.3 / libxml 2.9.14
+            image: php:8.3-cli-bookworm
+            lane: minimum
+          - name: PHP 8.5 / libxml with NO_XXE
+            image: php:8.5-cli-alpine
+            lane: modern
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate Composer and install development dependencies
+        run: |
+          composer validate --no-check-publish --no-interaction
+          composer install --prefer-dist --no-interaction --no-progress
+      - name: Test and analyse the reader
+        env:
+          PHP_IMAGE: ${{ matrix.image }}
+          TEST_LANE: ${{ matrix.lane }}
+        run: |
+          docker run --rm --network none \
+            --volume "$GITHUB_WORKSPACE:/app:ro" --workdir /app \
+            "$PHP_IMAGE" sh tests/check-platform.sh "$TEST_LANE"
